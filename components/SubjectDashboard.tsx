@@ -18,6 +18,7 @@ interface SubjectDashboardProps {
   onUpdateTopic: (topicId: string, updates: Partial<Topic>) => void;
   onUpdateSkill: (skillName: string, newScore: number) => void;
   onShowToast: (message: string, type: "success" | "info" | "warning") => void;
+  onSessionComplete?: () => void;
 }
 
 type DashTab = "topics" | "skills" | "planner";
@@ -28,6 +29,7 @@ export default function SubjectDashboard({
   onUpdateTopic,
   onUpdateSkill,
   onShowToast,
+  onSessionComplete,
 }: SubjectDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashTab>("topics");
   const [quizTopicId, setQuizTopicId] = useState<string | null>(null);
@@ -76,6 +78,7 @@ export default function SubjectDashboard({
         ? `👍 Good effort! ${topicName} mastery +2`
         : `📚 Keep practising ${topicName}`;
     onShowToast(msg, correctCount >= 2 ? "success" : "warning");
+    onSessionComplete?.();
   };
 
   return (
@@ -187,7 +190,7 @@ export default function SubjectDashboard({
       </div>
 
       {/* Content */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-8 py-6 space-y-5">
+      <main className="max-w-5xl mx-auto px-4 sm:px-8 py-6 pb-24 space-y-5">
         {/* Always show readiness + recommendation */}
         <ExamReadinessCard subject={subject} readiness={readiness} />
 
@@ -274,7 +277,7 @@ export default function SubjectDashboard({
 
       {/* Floating Start Quiz button on topics tab */}
       {activeTab === "topics" && (
-        <div className="fixed bottom-6 right-4 sm:right-8 z-20">
+        <div className="fixed bottom-20 right-4 sm:right-8 z-20">
           <button
             onClick={() => handleStartQuiz(null)}
             className="flex items-center gap-2 px-5 py-3 rounded-2xl text-white text-sm font-bold shadow-lg hover:shadow-xl transition-all active:scale-[0.97]"
