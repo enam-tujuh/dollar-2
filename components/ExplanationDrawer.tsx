@@ -6,15 +6,20 @@ import {
   calculateDecayAdjustedMastery,
   generateRecommendationReason,
 } from "@/lib/learningModel";
+import ReflectionBox from "./ReflectionBox";
 
 interface ExplanationDrawerProps {
   concept: Concept | null;
   onClose: () => void;
+  reflection: string;
+  onReflectionChange: (text: string) => void;
 }
 
 export default function ExplanationDrawer({
   concept,
   onClose,
+  reflection,
+  onReflectionChange,
 }: ExplanationDrawerProps) {
   useEffect(() => {
     if (concept) {
@@ -78,7 +83,8 @@ export default function ExplanationDrawer({
         className="fixed inset-0 bg-black/40 z-40 drawer-overlay"
         onClick={onClose}
       />
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl shadow-2xl drawer-panel max-h-[85vh] overflow-y-auto">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl shadow-2xl drawer-panel max-h-[90vh] overflow-y-auto">
+        {/* Sticky header */}
         <div className="sticky top-0 bg-white rounded-t-3xl pt-4 pb-3 px-5 border-b border-gray-100">
           <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
           <div className="flex items-center justify-between">
@@ -86,9 +92,7 @@ export default function ExplanationDrawer({
               <p className="text-xs font-medium text-indigo-500 uppercase tracking-wider mb-0.5">
                 Why focus here?
               </p>
-              <h3 className="text-lg font-bold text-gray-900">
-                {concept.name}
-              </h3>
+              <h3 className="text-lg font-bold text-gray-900">{concept.name}</h3>
             </div>
             <button
               onClick={onClose}
@@ -100,13 +104,15 @@ export default function ExplanationDrawer({
         </div>
 
         <div className="p-5 space-y-5">
+          {/* Recommendation */}
           <div className="bg-indigo-50 rounded-2xl p-4">
             <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wide mb-2">
-              AI Recommendation
+              Analysis
             </p>
             <p className="text-sm text-gray-700 leading-relaxed">{reason}</p>
           </div>
 
+          {/* Key metrics */}
           <div>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">
               Key Metrics
@@ -128,6 +134,7 @@ export default function ExplanationDrawer({
             </div>
           </div>
 
+          {/* Suggested action */}
           <div className="bg-amber-50 rounded-2xl p-4">
             <p className="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-2">
               Suggested Action
@@ -140,6 +147,14 @@ export default function ExplanationDrawer({
                 : "consolidating your existing knowledge with spaced repetition"}
               .
             </p>
+          </div>
+
+          {/* Reflection box */}
+          <div className="bg-white border border-gray-200 rounded-2xl p-4">
+            <ReflectionBox
+              savedValue={reflection}
+              onSave={onReflectionChange}
+            />
           </div>
 
           <button

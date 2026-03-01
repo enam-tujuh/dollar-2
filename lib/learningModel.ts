@@ -1,5 +1,7 @@
 import { Concept } from "./mockData";
 
+export type ConfidenceLevel = "low" | "medium" | "high";
+
 export function calculateDecayAdjustedMastery(concept: Concept): number {
   const { mastery, lastActivityDaysAgo } = concept;
   if (lastActivityDaysAgo <= 7) return mastery;
@@ -96,4 +98,48 @@ export function getMasteryLabel(mastery: number): "Strong" | "Moderate" | "Weak"
 export function getOverallMastery(concepts: Concept[]): number {
   const adjusted = concepts.map(calculateDecayAdjustedMastery);
   return Math.round(adjusted.reduce((a, b) => a + b, 0) / adjusted.length);
+}
+
+export function adjustMasteryAfterPractice(
+  mastery: number,
+  correctCount: number
+): number {
+  if (correctCount === 3) return Math.min(100, mastery + 5);
+  if (correctCount === 2) return Math.min(100, mastery + 2);
+  return Math.max(0, mastery - 3);
+}
+
+export function adjustVolatilityAfterPractice(
+  volatility: number,
+  correctCount: number
+): number {
+  const raw =
+    correctCount >= 2 ? volatility - 0.05 : volatility + 0.08;
+  return Math.min(1, Math.max(0, parseFloat(raw.toFixed(2))));
+}
+
+export function adjustConceptAfterConfidence(
+  concept: Concept,
+  confidence: ConfidenceLevel
+): Partial<Concept> {
+  const adjusted = calculateDecayAdjustedMastery(concept);
+  if (confidence === "high" && adjusted < 50) {
+    // Overconfident — raise volatility to signal mismatch
+    return {
+      volatilityScore: Math.min(
+        1,
+        parseFloat((concept.volatilityScore + 0.1).toFixed(2))
+      ),
+    };
+  }
+  if (confidence === "low" && adjusted > 70) {
+    // Underconfident but performing well — reduce volatility slightly
+    return {
+      volatilityScore: Math.max(
+        0,
+        parseFloat((concept.volatilityScore - 0.05).toFixed(2))
+      ),
+    };
+  }
+  return {};
 }
